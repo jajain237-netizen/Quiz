@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Services Knowledge Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --hd-orange: #F96302;
+    --hd-dark: #1A1A1A;
+    --hd-mid: #2E2E2E;
+    --hd-light: #F5F3EE;
+    --hd-muted: #888;
+    --hd-correct: #3A7D44;
+    --hd-wrong: #C0392B;
+    --hd-accent: #FFB347;
+    --radius: 12px;
+    --transition: 0.2s ease;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--hd-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    background: var(--hd-orange);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .hd-logo {
+    width: 44px; height: 44px;
+    background: #fff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hd-logo svg { width: 32px; height: 32px; }
+
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 2px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    width: 100%;
+    background: rgba(255,255,255,0.12);
+    height: 6px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--hd-accent);
+    transition: width 0.4s ease;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  .main {
+    width: 100%;
+    max-width: 640px;
+    padding: 24px 16px 48px;
+    flex: 1;
+  }
+
+  /* ── SCREEN: START ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .start-card {
+    background: var(--hd-mid);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--hd-orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .start-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1.5px;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .start-card p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .chip {
+    background: rgba(249,99,2,0.15);
+    border: 1px solid rgba(249,99,2,0.4);
+    color: var(--hd-accent);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: var(--hd-orange);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 15px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: var(--transition);
+  }
+
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ── SCREEN: QUIZ ── */
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: var(--hd-muted);
+  }
+
+  .q-counter span { color: var(--hd-accent); font-weight: 600; }
+
+  .q-category {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--hd-orange);
+    background: rgba(249,99,2,0.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .q-card {
+    background: var(--hd-mid);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #fff;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: var(--transition);
+    line-height: 1.45;
+  }
+
+  .option-btn:hover:not([disabled]) {
+    background: rgba(249,99,2,0.12);
+    border-color: rgba(249,99,2,0.5);
+  }
+
+  .option-letter {
+    width: 22px; height: 22px;
+    min-width: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    margin-top: 1px;
+  }
+
+  .option-btn.correct {
+    background: rgba(58,125,68,0.2);
+    border-color: #3A7D44;
+  }
+
+  .option-btn.correct .option-letter {
+    background: #3A7D44;
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: rgba(192,57,43,0.15);
+    border-color: #C0392B;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: #C0392B;
+    color: #fff;
+  }
+
+  .option-btn[disabled] { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(58,125,68,0.18); border: 1px solid rgba(58,125,68,0.4); color: #6FCF97; }
+  .feedback.wrong-fb { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4); color: #E88080; }
+
+  .feedback strong { font-weight: 600; display: block; margin-bottom: 4px; }
+
+  .btn-next {
+    display: block;
+    width: 100%;
+    background: var(--hd-orange);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    display: none;
+  }
+
+  .btn-next.show { display: block; }
+  .btn-next:hover { filter: brightness(1.1); }
+  .btn-next:active { transform: scale(0.98); }
+
+  /* ── SCREEN: RESULT ── */
+  .result-card {
+    background: var(--hd-mid);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .score-ring {
+    width: 110px; height: 110px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+
+  .score-ring svg { width: 110px; height: 110px; transform: rotate(-90deg); }
+  .score-ring circle { fill: none; stroke-width: 8; }
+  .ring-bg { stroke: rgba(255,255,255,0.1); }
+  .ring-fill { stroke: var(--hd-orange); stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+  .score-label {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .score-label small { display: block; font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--hd-muted); font-weight: 400; margin-top: 2px; }
+
+  .result-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .result-card p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .cat-breakdown {
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .cat-breakdown h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--hd-muted);
+    margin-bottom: 12px;
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cat-name { font-size: 13px; flex: 1; color: rgba(255,255,255,0.75); }
+
+  .cat-bar-wrap {
+    flex: 2;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .cat-bar { height: 6px; background: var(--hd-orange); border-radius: 4px; }
+
+  .cat-pct { font-size: 12px; font-weight: 600; color: var(--hd-accent); min-width: 34px; text-align: right; }
+
+  .btn-retry {
+    display: block;
+    width: 100%;
+    background: rgba(249,99,2,0.15);
+    color: var(--hd-orange);
+    border: 1.5px solid var(--hd-orange);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 10px;
+  }
+
+  .btn-retry:hover { background: rgba(249,99,2,0.25); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hd-logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="#F96302"/>
+      <text x="50" y="62" text-anchor="middle" font-size="38" font-weight="900" font-family="Arial Black,sans-serif" fill="white">HD</text>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Home Services Quiz</h1>
+    <p>Associate Knowledge Refresh · Event Edition</p>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+
+<div class="main">
+
+  <!-- ── START SCREEN ── -->
+  <div class="screen active" id="screenStart">
+    <div class="start-card">
+      <div class="badge">Home Services Event</div>
+      <h2>Know Your Stuff,<br>Serve Better</h2>
+      <p>Test your knowledge of the programs and tools that drive Home Services success. 15 questions, 5 topics.</p>
+      <div class="topic-chips">
+        <span class="chip">LEADS</span>
+        <span class="chip">In-Home Measure</span>
+        <span class="chip">Pro Xtra</span>
+        <span class="chip">Financing</span>
+        <span class="chip">Local Pro</span>
+        <span class="chip">HS Event</span>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Start Quiz →</button>
+    </div>
+  </div>
+
+  <!-- ── QUIZ SCREEN ── -->
+  <div class="screen" id="screenQuiz">
+    <div class="q-meta">
+      <div class="q-counter">Question <span id="qNum">1</span> of <span id="qTotal">15</span></div>
+      <div class="q-category" id="qCat">LEADS</div>
+    </div>
+    <div class="q-card">
+      <p class="q-text" id="qText"></p>
+    </div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div class="screen" id="screenResult">
+    <div class="result-card">
+      <div class="score-ring">
+        <svg viewBox="0 0 110 110">
+          <circle class="ring-bg" cx="55" cy="55" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="45"
+            stroke-dasharray="282.7"
+            stroke-dashoffset="282.7"/>
+        </svg>
+        <div class="score-label" id="scoreLabel">0<small>/ 15</small></div>
+      </div>
+      <h2 id="resultTitle">Great Job!</h2>
+      <p id="resultMsg">Here's how you did across topics.</p>
+      <div class="cat-breakdown">
+        <h3>Score by topic</h3>
+        <div id="catBreakdown"></div>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Retake Quiz</button>
+      <button class="btn-retry" onclick="showStart()">← Back to Start</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Questions store the correct answer text in `correctAnswer` — positions are shuffled at runtime
+const questions = [
+  // ── LEADS ──
+  {
+    cat: "LEADS",
+    q: "What is the main purpose of the LEADS tool in Home Services?",
+    opts: [
+      "A digital tool to capture, track, and manage customer interest so the right specialist can follow up",
+      "A program that automatically schedules in-home measurements for every store visitor",
+      "A contractor payment platform used by Local Pro installers",
+      "A store inventory system for tracking flooring samples"
+    ],
+    correctAnswer: "A digital tool to capture, track, and manage customer interest so the right specialist can follow up",
+    explain: "LEADS is Home Depot's system for logging customer interest so no opportunity slips through. A specialist follows up promptly while the customer's interest is still fresh."
+  },
+  {
+    cat: "LEADS",
+    q: "When is the right time for an associate to enter a customer into LEADS?",
+    opts: [
+      "Only after the customer has signed a contract",
+      "Only if the customer asks about pricing first",
+      "Any time a customer shows interest in a Home Services product or installation — even if just browsing",
+      "At the end of the shift as a batch entry for the whole day"
+    ],
+    correctAnswer: "Any time a customer shows interest in a Home Services product or installation — even if just browsing",
+    explain: "Every moment of customer interest is a potential sale. Logging leads immediately — while interest is high — dramatically increases conversion rates."
+  },
+  {
+    cat: "LEADS",
+    q: "What is the most important information to capture when creating a LEADS entry?",
+    opts: [
+      "The aisle and bay number where the customer was browsing",
+      "Customer name, contact number, service of interest, and best time to reach them",
+      "The associate's employee ID and store number only",
+      "The customer's preferred product color and brand"
+    ],
+    correctAnswer: "Customer name, contact number, service of interest, and best time to reach them",
+    explain: "Good contact info plus context on the project lets the follow-up specialist reach the right person about the right service at the right time."
+  },
+  // ── IN-HOME MEASURE ──
+  {
+    cat: "In-Home Measure",
+    q: "What is the In-Home Measure service that Home Depot offers customers?",
+    opts: [
+      "A paid subscription plan that tracks all purchases over time",
+      "A complimentary service where a specialist visits the customer's home to measure the project area and provide an accurate quote",
+      "An online calculator customers use themselves on homedepot.com",
+      "A tool rental program for customers who want to measure their own space"
+    ],
+    correctAnswer: "A complimentary service where a specialist visits the customer's home to measure the project area and provide an accurate quote",
+    explain: "The In-Home Measure is a free service — a specialist goes to the customer's home to take precise measurements so the final quote is accurate and the project is scoped correctly."
+  },
+  {
+    cat: "In-Home Measure",
+    q: "Why is scheduling an In-Home Measure an important step in the Home Services sales process?",
+    opts: [
+      "It replaces the need for the customer to visit the store at all",
+      "It allows installers to start work immediately without a formal quote",
+      "It moves the customer from browsing to a concrete project quote, significantly increasing the likelihood they will buy",
+      "It is required by law before any installation can begin"
+    ],
+    correctAnswer: "It moves the customer from browsing to a concrete project quote, significantly increasing the likelihood they will buy",
+    explain: "An in-home measure converts a vague interest into a specific, personalized quote. Customers who receive a quote are far more likely to commit to the project."
+  },
+  {
+    cat: "In-Home Measure",
+    q: "Which statement best describes how associates should position the In-Home Measure service to customers?",
+    opts: [
+      "Tell customers it is an optional add-on they must pay for upfront",
+      "Mention it only if the customer has already decided on a product",
+      "Present it as a free, no-obligation service that makes their project easier and the final price accurate",
+      "Recommend it only for projects over $10,000"
+    ],
+    correctAnswer: "Present it as a free, no-obligation service that makes their project easier and the final price accurate",
+    explain: "Positioning the In-Home Measure as free and no-obligation removes customer hesitation. It lowers the barrier to getting started and builds trust early in the sales journey."
+  },
+  // ── PRO XTRA ──
+  {
+    cat: "Pro Xtra",
+    q: "What is Pro Xtra?",
+    opts: [
+      "A background-check program for Local Pro installers",
+      "Home Depot's loyalty program for professional customers, offering exclusive savings, purchase tracking, and member benefits",
+      "A premium tool rental subscription for contractors",
+      "A separate store section only accessible to licensed contractors"
+    ],
+    correctAnswer: "Home Depot's loyalty program for professional customers, offering exclusive savings, purchase tracking, and member benefits",
+    explain: "Pro Xtra is Home Depot's loyalty program designed specifically for professional customers. It provides volume discounts, purchase history tracking, exclusive member pricing, and perks to keep pros coming back."
+  },
+  {
+    cat: "Pro Xtra",
+    q: "Which of the following is a key benefit of the Pro Xtra loyalty program?",
+    opts: [
+      "Free same-day installation on all purchases",
+      "Access to a private contractor-only store location",
+      "Members earn exclusive savings, can track all business purchases, and unlock tiered member-only deals",
+      "Automatic 50% discount on all power tools year-round"
+    ],
+    correctAnswer: "Members earn exclusive savings, can track all business purchases, and unlock tiered member-only deals",
+    explain: "Pro Xtra members enjoy purchase tracking for tax and job costing, exclusive member pricing, volume savings, and tiered perks that get better the more they spend."
+  },
+  {
+    cat: "Pro Xtra",
+    q: "Who should an associate encourage to sign up for Pro Xtra?",
+    opts: [
+      "Only customers buying more than $5,000 in a single transaction",
+      "Any professional customer — contractors, remodelers, tradespeople — who shops at Home Depot for their business",
+      "Only customers who already hold a Home Depot credit card",
+      "Exclusively corporate accounts and property management companies"
+    ],
+    correctAnswer: "Any professional customer — contractors, remodelers, tradespeople — who shops at Home Depot for their business",
+    explain: "Pro Xtra is free to join and adds value for any pro who buys from Home Depot regularly. Associates should proactively invite every professional customer to enroll."
+  },
+  // ── FINANCING ──
+  {
+    cat: "Financing",
+    q: "A customer wants a full kitchen remodel but is worried about the upfront cost. Which financing option is best suited for large Home Services projects?",
+    opts: [
+      "Ask the customer to return once they have saved enough cash",
+      "A Home Depot Gift Card",
+      "The standard Consumer Credit Card with a low limit",
+      "The Home Depot Project Loan — a dedicated credit line designed for large home improvement projects"
+    ],
+    correctAnswer: "The Home Depot Project Loan — a dedicated credit line designed for large home improvement projects",
+    explain: "The Home Depot Project Loan offers higher credit limits and structured repayment specifically for large projects like kitchen or bathroom remodels — making big jobs feel manageable."
+  },
+  {
+    cat: "Financing",
+    q: "What is the key customer benefit of 0% promotional financing on Home Services installations?",
+    opts: [
+      "It exempts customers from paying sales tax on their order",
+      "It removes the upfront cost barrier so customers can start their project today instead of waiting",
+      "It automatically qualifies customers for the Pro Xtra loyalty program",
+      "It allows customers to delay choosing products for up to 12 months"
+    ],
+    correctAnswer: "It removes the upfront cost barrier so customers can start their project today instead of waiting",
+    explain: "Promotional financing turns 'I can't afford it right now' into 'I can start today.' It increases both close rates and average ticket size by making larger projects accessible."
+  },
+  {
+    cat: "Financing",
+    q: "When in a customer conversation should an associate proactively mention financing options?",
+    opts: [
+      "Never — financing is handled entirely by a separate finance department",
+      "Only after the customer asks about payment plans at least twice",
+      "After the customer shows genuine interest in a project, before price becomes an objection",
+      "Only during the final contract signing appointment"
+    ],
+    correctAnswer: "After the customer shows genuine interest in a project, before price becomes an objection",
+    explain: "Bringing up financing early keeps the conversation moving and shows customers how achievable their project is — preventing sticker shock from stopping the sale."
+  },
+  // ── LOCAL PRO ──
+  {
+    cat: "Local Pro",
+    q: "What role does the Local Pro network play in Home Depot Home Services?",
+    opts: [
+      "Local Pros are Home Depot store employees trained to do installations on weekends",
+      "They sell wholesale materials directly to customers at reduced prices",
+      "They are vetted, independent professional installers who perform the installation work purchased through Home Services",
+      "They manage the LEADS system on behalf of store associates"
+    ],
+    correctAnswer: "They are vetted, independent professional installers who perform the installation work purchased through Home Services",
+    explain: "Local Pro is the installer network behind Home Services. These are screened, background-checked, licensed professionals — not store employees — who carry out the actual installation work."
+  },
+  {
+    cat: "Local Pro",
+    q: "What vetting requirements must a contractor meet to be part of the Local Pro program?",
+    opts: [
+      "They must spend at least $50,000 per year at Home Depot",
+      "They must pass a background check, hold proper licensing and insurance, and meet Home Depot quality standards",
+      "They must agree to use only Home Depot branded tools on all jobs",
+      "They need to be located within one mile of a Home Depot store"
+    ],
+    correctAnswer: "They must pass a background check, hold proper licensing and insurance, and meet Home Depot quality standards",
+    explain: "Home Depot screens every Local Pro for background, licensing, insurance, and quality — so customers can feel confident about who is entering their home."
+  },
+  // ── HS EVENT ──
+  {
+    cat: "HS Event",
+    q: "What is the primary goal of the Home Services in-store event for associates?",
+    opts: [
+      "To sell off discontinued flooring samples at clearance prices",
+      "To recruit new contractors into the Local Pro network",
+      "To refresh associates on key programs so they can confidently guide customers into the right Home Services solution",
+      "To practice operating the cash register more efficiently"
+    ],
+    correctAnswer: "To refresh associates on key programs so they can confidently guide customers into the right Home Services solution",
+    explain: "The event equips associates with up-to-date knowledge on all Home Services programs so every customer interaction is confident, accurate, and conversion-focused."
+  },
+  {
+    cat: "HS Event",
+    q: "An associate sees a customer browsing the flooring display during the event. What is the best first step?",
+    opts: [
+      "Wait to see if the customer approaches an associate on their own",
+      "Proactively greet the customer, ask about their project, and offer to set up a free In-Home Measure",
+      "Direct them straight to the financing desk without learning about their project first",
+      "Hand them a product brochure and return to your station"
+    ],
+    correctAnswer: "Proactively greet the customer, ask about their project, and offer to set up a free In-Home Measure",
+    explain: "Proactive engagement opens the conversation and positions the free In-Home Measure as the natural next step — the fastest path from browsing to a closed sale."
+  }
+];
+
+// Shuffle answer options at runtime so the correct answer lands in a random position each time
+function prepareQuestion(q) {
+  const opts = [...q.opts];
+  // Fisher-Yates shuffle on options
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  const ans = opts.indexOf(q.correctAnswer);
+  return { ...q, opts, ans };
+}
+
+let current = 0;
+let score = 0;
+let catScores = {};
+let shuffled = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  catScores = {};
+  // Shuffle question order, then randomize each question's answer positions
+  shuffled = shuffle(questions).map(prepareQuestion);
+  shuffled.forEach(q => {
+    if (!catScores[q.cat]) catScores[q.cat] = { correct: 0, total: 0 };
+    catScores[q.cat].total++;
+  });
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+function showStart() {
+  showScreen('screenStart');
+  document.getElementById('progressBar').style.width = '0%';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  const q = shuffled[current];
+  const total = shuffled.length;
+  const pct = (current / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('qNum').textContent = current + 1;
+  document.getElementById('qTotal').textContent = total;
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('qText').textContent = q.q;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  const btnNext = document.getElementById('btnNext');
+  btnNext.className = 'btn-next';
+  btnNext.textContent = current < shuffled.length - 1 ? 'Next Question →' : 'See My Results →';
+}
+
+function selectAnswer(chosen) {
+  const q = shuffled[current];
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const correct = q.ans === chosen;
+  if (correct) {
+    score++;
+    catScores[q.cat].correct++;
+  }
+
+  buttons[chosen].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) buttons[q.ans].classList.add('correct');
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Not quite.'}</strong>${q.explain}`;
+
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= shuffled.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('progressBar').style.width = '100%';
+  showScreen('screenResult');
+
+  const total = shuffled.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('scoreLabel').innerHTML = `${score}<small>/ ${total}</small>`;
+
+  const circumference = 282.7;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+  }, 100);
+
+  let title, msg;
+  if (pct >= 90) { title = "Outstanding! 🏆"; msg = "You're a Home Services expert. Customers are in great hands with you."; }
+  else if (pct >= 75) { title = "Great Work!"; msg = "Solid knowledge across the board. Review any missed topics below."; }
+  else if (pct >= 60) { title = "Good Start!"; msg = "You've got the foundation. A few topics to brush up on — check the breakdown."; }
+  else { title = "Keep Studying!"; msg = "Review the program guides for the topics below and take the quiz again."; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+
+  const breakdown = document.getElementById('catBreakdown');
+  breakdown.innerHTML = '';
+  Object.entries(catScores).forEach(([cat, data]) => {
+    if (data.total === 0) return;
+    const p = Math.round((data.correct / data.total) * 100);
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <span class="cat-name">${cat}</span>
+      <div class="cat-bar-wrap"><div class="cat-bar" style="width:${p}%"></div></div>
+      <span class="cat-pct">${p}%</span>
+    `;
+    breakdown.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
